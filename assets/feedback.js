@@ -3,7 +3,7 @@ const form=document.getElementById('arcade-feedback-form');if(!form)return;
 const message=document.getElementById('feedback-result'),body=document.getElementById('feedback-body'),count=document.getElementById('feedback-count'),button=document.getElementById('feedback-submit');
 const key="sb_publishable_AXDmXS-LNOPBON6NE8sJ-A_ya7E5lre",url='https://kjqbvhzmimnuarptqowa.supabase.co/rest/v1/arcade_feedback';
 let browser;try{browser=localStorage.getItem('arcade-feedback-id-v1');if(!browser||!/^[0-9a-f-]{36}$/i.test(browser)){browser=crypto.randomUUID();localStorage.setItem('arcade-feedback-id-v1',browser)}}catch{try{browser=crypto.randomUUID()}catch{}}
-let busy=false,nextAt=0;
+let busy=false,nextAt=0;button.disabled=false;
 function notify(text,kind){message.textContent=text;message.dataset.kind=kind;}
 body.addEventListener('input',()=>{count.textContent=body.value.length+' / 1500'});
 form.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;if(Date.now()<nextAt){notify('잠시 후 다시 작성해 주세요.','error');return}
