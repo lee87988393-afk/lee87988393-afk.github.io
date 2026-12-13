@@ -152,6 +152,26 @@ function banner(){
   }
 }
 
+function finish(title,msg){
+  if(title==='프롤로그 · 탈출')
+    chaseCheckpoint=null;
+
+  $('retry').textContent=chaseCheckpoint
+    ? '저장 지점에서 다시 시작'
+    : '같은 캐릭터로 다시 시작';
+
+  ended=true;
+  keys.clear();
+  locked=false;
+  closeModal();
+
+  $('endtitle').textContent=title;
+  $('endtext').textContent=msg;
+  $('ending').hidden=false;
+
+  update();
+}
+
 function caught(reason){if(selected==='sol'&&cap){cap=false;protectedUntil=t+9;alert=0;say('도깨비 감투가 한 차례 위험을 막았다. 재빨리 벗어나자.');fx();update();return}finish('탐사 실패',reason)}
 function exit(){if(!guide){say('출입구에 납작한 형체가 서 있다.');return}if(night){finish('잘못된 출구','직원이 친절하게 문을 열어 주었다. 그러나 그 너머는 현실이 아니었다.');return}if(!paid){say('쇼핑객으로 인식되지 않았다. 안내문을 다시 확인하자.');return}if(!blockedSight){say('출입구 귀신의 시야가 아직 가려지지 않았다.');return}finish('프롤로그 · 탈출','출입구를 통과했다. 바깥은 익숙한 거리였다. — 체험판 종료 —')}
 function interact(target=null){if(ended||modal||phase==='hiding')return;if(locked){advance();return}let o=target||near();if(!o){say('조사할 수 있는 대상에 가까이 가자.');return}switch(o.id){case'fridge':say(PLOT().objects[0]);break;case'boxes':say(PLOT().objects[1]);break;case'shelf':say(PLOT().objects[2]);break;case'leave':transitionStreet();break;case'enter':transitionStore();break;case'frozen':takeFrozen();break;case'produce':takeGroceries();break;case'checkout':if(phase==='shopping')checkout();else if(!guide)say('점원이 계속 이쪽을 보고 있다.');else if(paid&&!night&&!blockedSight){if(!checkoutAlarm)beginExitPursuit('checkout');else say('직원을 피해 행사 배너 쪽으로!');}else choices('계산대','점원이 손을 내밀고 있다.',[['한국 돈으로 지불한다',()=>caught('지불 능력이 없다는 사실이 드러났다. 당신의 이름이 비품 목록에 추가되었다.')],['물러난다',()=>say('지불을 시도하지 않고 물러났다.')]]);break;case'detergent':if(phase==='flee')detergent();else say('익숙한 세제 냄새가 난다.');break;case'notice':if(phase==='notice')acquireGuide();else if(guide)readGuide();else say('지금은 평범한 안내문으로 보인다.');break;case'shopper':shopper();break;case'screen':banner();break;case'exit':exit();break;case'stairs':say('현재 체험판에서는 1층만 탐사할 수 있다.');break;case'rest':case'downstairs':case'fake':ROOKIE_FLOOR_2.interact(o.id);break;case'snack':if(guide)choices('간식 진열대','안내문: 푸드 코트가 아닌 곳에서는 상품을 먹지 마십시오.',[['먹지 않고 물러난다',()=>say('지불 능력이 없다. 규칙을 지킨다.')],['포장을 뜯는다',()=>caught('직원이 상품의 가격을 청구했다.')]]);else say('평범한 간식 진열대처럼 보인다.');break}}
