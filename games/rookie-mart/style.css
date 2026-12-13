@@ -1,0 +1,322 @@
+
+*{box-sizing:border-box}body{margin:0;background:#151918;color:#e6e5d9;font-family:system-ui,-apple-system,'Malgun Gothic',sans-serif}button{font:inherit;cursor:pointer;color:inherit;background:#29332e;border:1px solid #627064;border-radius:4px;padding:9px 12px;touch-action:manipulation}button:hover{background:#414e40}button:disabled{opacity:.4;cursor:default}main{max-width:1000px;margin:auto;padding:18px 16px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}header b{font:700 12px monospace;letter-spacing:.2em;color:#b4c0af}header button{font-size:12px}.title{font-size:clamp(35px,7vw,66px);letter-spacing:-.09em;line-height:1.05;margin:16px 0 8px} .sub{color:#a5b1a1;font-size:12px;letter-spacing:.1em}.select{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:28px}.char{min-width:0;text-align:left;background:#252d29;border-color:#4a574c;padding:12px}.char canvas{width:100%;height:auto;image-rendering:pixelated;display:block;background:radial-gradient(ellipse at center,#48584b,transparent 70%);margin-bottom:8px}.char b{font-size:17px}.char small{display:block;color:#c1c5b5;font-size:11px;line-height:1.6;margin-top:6px}.char span{display:block;font-size:10px;color:#ad9876;margin-bottom:6px}.intro{max-width:620px;color:#c9cabe;line-height:1.8;font-size:14px}.fine{font-size:11px;color:#8e9b8e;line-height:1.7;margin-top:18px}.stage{position:relative;border:1px solid #5d685a;overflow:hidden;background:#121711}#world{display:block;width:100%;height:auto;image-rendering:pixelated;outline:none}.hud{position:absolute;top:9px;left:9px;right:9px;display:flex;justify-content:space-between;pointer-events:none;gap:8px;font-size:11px}.hud span{background:#111711e6;padding:6px 10px;border-left:2px solid #a4b29a}.hud .danger{border-color:#ba6058;color:#ffd2c4}.hint{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:#131a13e8;border:1px solid #7b8971;padding:6px 12px;font-size:12px;white-space:nowrap;pointer-events:none}.dialog{display:flex;align-items:center;gap:13px;border:1px solid #637362;background:#101511;padding:11px;min-height:116px;margin-top:9px;cursor:pointer}.dialog canvas{width:74px;height:88px;flex-shrink:0;background:#28352a;image-rendering:pixelated}.speaker{color:#b7cbb1;font-size:12px;font-weight:800;letter-spacing:1px;margin-bottom:7px}.words{font-size:15px;line-height:1.65;white-space:pre-line}.next{font-size:11px;color:#96a78e;text-align:right;margin-top:5px}.tools{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.tools button{font-size:12px}.tools button.active{background:#6b7554}.inventory{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:9px 0;font-size:11px;color:#a8b5a1}.pill{background:#272f29;border:1px solid #465449;padding:4px 8px}.controls{display:flex;justify-content:space-between;align-items:center;gap:12px}.pad{display:grid;grid-template:repeat(3,35px)/repeat(3,44px);gap:3px}.pad button{padding:0;touch-action:none;font-size:18px}.act{min-width:110px;min-height:52px;font-weight:bold}.modal{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:#050907ce;padding:15px}.modal[hidden],section[hidden],div[hidden]{display:none!important}.paper{background:#e6e0c9;color:#252922;width:min(680px,100%);max-height:85dvh;overflow:auto;padding:20px 23px;box-shadow:0 5px 40px #0008;border:1px solid #8f907d}.paper h2{margin:0 0 12px;font-size:21px}.paper p{white-space:pre-line;font-size:14px;line-height:1.85}.paper button{background:#303a2e;color:#fff}.paper .bar{display:flex;justify-content:space-between;gap:8px;align-items:center;position:sticky;top:-20px;background:#e6e0c9;padding:8px 0}.choices{display:grid;gap:8px;margin-top:12px}.choices button{text-align:left}.mapcanvas{width:100%;height:auto;background:#f4efdd}.screenfx{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 60px #350f16;opacity:0}.screenfx.on{animation:flash .65s ease-out}.ending{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:#101411f2;text-align:center;padding:24px}.ending strong{font-size:30px;letter-spacing:.06em}.ending p{max-width:420px;line-height:1.7}.statusline{font-size:11px;color:#c2ae87}.note{font-size:11px;color:#8e9e8b;margin-top:14px}@keyframes flash{0%{opacity:1}100%{opacity:0}}@media(max-width:650px){main{padding:10px}.select{grid-template-columns:repeat(2,1fr);gap:8px}.char canvas{max-height:130px;object-fit:contain}.dialog{min-height:100px}.dialog canvas{width:54px;height:66px}.words{font-size:13px}.hud{font-size:9px}.hint{font-size:10px}.tools button{font-size:11px;padding:7px}.paper{padding:12px 17px}.paper .bar{top:-12px}.fine{font-size:10px}}
+.hint{pointer-events:auto;cursor:pointer} .markerlegend{display:flex;flex-wrap:wrap;gap:5px 14px;font-size:11px;color:#b7c2b1;margin-top:12px;padding:9px 0;border-top:1px solid #3d4b40}.markerlegend b{font-size:13px;margin-right:3px}.act{max-width:210px} 
+/* Selection-screen only: consistent preview stage and text baselines. */
+.select{align-items:stretch;grid-template-columns:repeat(4,minmax(0,1fr))}
+.char{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;height:100%;min-width:0}
+.char canvas{display:block;width:100%;height:auto;aspect-ratio:5/6;object-fit:contain;margin:0 0 8px;flex-shrink:0}
+.char span{min-height:1.6em;line-height:1.6;margin:0 0 6px}
+.char b{line-height:1.5;min-height:1.5em}
+.char small{margin-top:6px;line-height:1.6}
+@media(max-width:650px){.select{grid-template-columns:repeat(2,minmax(0,1fr))}.char canvas{height:130px;max-height:none;aspect-ratio:auto}}
+
+#introWarning{max-width:570px;margin:70px auto 40px;padding:32px 24px;text-align:center;border:1px solid #78634e;background:#20241f}#introWarning h1{font-size:27px;margin:14px 0;color:#e7d4b7}#introWarning p{line-height:1.8;font-size:15px}#introWarning .warnlabel{font:700 12px monospace;letter-spacing:.18em;color:#e2b68c}#introWarning button{display:block;width:100%;margin:24px 0 12px;padding:13px;background:#455342;font-weight:700}#introWarning a{font-size:12px;color:#b4c0af}.demo-label{display:inline-block;font-size:12px;letter-spacing:0;color:#e5c28e;border:1px solid #8a7352;padding:4px 8px;vertical-align:middle;margin-left:12px}
+html,body,main,main *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-user-drag:none;-webkit-tap-highlight-color:transparent}.pad,.pad *{touch-action:none!important;overscroll-behavior:contain}.pad button{display:grid;place-items:center;appearance:none;-webkit-appearance:none}.pad svg,.pad svg *{pointer-events:none}.pad button.held{background:#657763;border-color:#b9c9a8;color:#fff}#modal .paper{touch-action:pan-y;-webkit-overflow-scrolling:touch}#introWarning .mobile-browser-notice{border:1px solid #78634e;background:#292e26;padding:13px 15px;margin:20px 0 0;text-align:left;border-radius:4px}#introWarning .mobile-browser-notice strong{font-size:13px;color:#e5c28e}#introWarning .mobile-browser-notice p{margin:7px 0 0;font-size:13px;line-height:1.75;color:#d6d9cc;word-break:keep-all}#chaseTest{border-color:#997365;color:#efd1ac}@media(max-width:650px){header{flex-wrap:wrap}header>div{display:flex;gap:5px;flex-wrap:wrap}header button{padding:7px;font-size:11px}.pad{grid-template:repeat(3,44px)/repeat(3,48px)}}
+
+.escape-guide{position:absolute;left:50%;top:45px;transform:translateX(-50%);max-width:94%;width:max-content;padding:6px 10px;color:#ffdfad;background:#221b18ed;border:1px solid #b28c64;font-size:12px;text-align:center;pointer-events:none}.hide-status{position:absolute;top:45px;left:50%;transform:translateX(-50%);width:min(260px,85%);background:#121912ed;padding:10px 12px;border:1px solid #7e9982;text-align:center;pointer-events:none}.hide-status strong{font-size:12px;color:#d5e4cf}.hide-status span{font-size:10px;color:#b9c9b5}.hide-meter{height:5px;margin:8px 0;background:#364137}.hide-meter i{display:block;height:100%;width:0;background:#b9cfad}.chase-tint{box-shadow:inset 0 0 35px #a82f3166}@media(max-width:650px){.escape-guide{top:36px;font-size:10px;padding:4px 7px}.hide-status{top:36px;padding:7px 10px}}
+#modalClose[hidden]{display:none!important}
+.watch-status{position:absolute;top:48px;right:10px;z-index:5;padding:7px 10px;background:#161a17e8;border:1px solid #b8a89c;color:#f3dfcf;font-size:12px;font-weight:700;letter-spacing:.02em;pointer-events:none}.watch-status[hidden]{display:none!important}.stage.watched canvas{filter:contrast(1.06) saturate(.88)}
+.phone-dialog{background:#17232a;border-color:#7699a5}.phone-dialog .speaker{color:#a3c8d6}.phone-dialog .words{padding:9px 12px;border-radius:9px;background:#253c46;color:#ecf1ef}.inner-dialog .words{color:#e6c5ba;font-style:italic}.guide-reaction{border-top:1px solid #a8a28b;margin-top:16px;padding-top:12px;color:#4b584d}.stage.prologue-cut:after{content:'시점 변경';position:absolute;inset:0;z-index:6;background:#080a09;color:#d7d9d1;display:grid;place-items:center;font-size:clamp(19px,4vw,31px);letter-spacing:.22em;pointer-events:none}
+.choices button[data-choice-key]{position:relative;padding-left:29px;transition:background .1s,border-color .1s}.choices button[data-choice-key].choice-selected{background:#52664a;color:#fff9df;border:2px solid #9eaa79;padding:8px 11px 8px 28px;box-shadow:0 0 0 2px #f8e4ad66}.choices button[data-choice-key].choice-selected:before{content:'▶';position:absolute;left:9px;top:50%;transform:translateY(-50%);font-size:11px;color:#ffe5a3}.choice-key-tip{font-size:12px!important;color:#616a58;margin:12px 0 0!important}.choices button[data-choice-key]:focus-visible{outline:2px solid #a68e58;outline-offset:2px}
+
+/* 루키마트 모바일 방향키 조작 개선 */
+@media (max-width: 650px),
+       (hover: none) and (pointer: coarse) {
+
+    .controls {
+        gap: 12px;
+        align-items: center;
+        padding: 12px 0;
+    }
+
+    .pad {
+        --key-size: clamp(48px, 14vw, 64px);
+
+        display: grid;
+        grid-template-columns: repeat(3, var(--key-size));
+        grid-template-rows: repeat(3, var(--key-size));
+
+        gap: 12px;
+        flex-shrink: 0;
+        touch-action: none;
+    }
+
+    .pad button {
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        border-radius: 8px;
+        touch-action: none;
+        user-select: none;
+    }
+
+    .pad button svg {
+        width: 24px;
+        height: 24px;
+        pointer-events: none;
+    }
+
+    .pad button:active,
+    .pad button.held {
+        background: #657763;
+        border-color: #b9c9a8;
+    }
+
+    .controls > div:last-child {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .act {
+        min-width: 0;
+        width: 100%;
+        min-height: 60px;
+    }
+}
+
+
+/* =================================
+   루키마트 소지품 및 아이템 UI 개편
+   ================================= */
+
+/* 소지품 영역 */
+#inventory {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 14px;
+    background: #1b231d;
+    border: 1px solid #465449;
+    border-radius: 8px 8px 0 0;
+    font-size: 13px;
+}
+
+/* 소지품 제목 */
+#inventory > span:first-child {
+    width: 100%;
+    font-size: 15px;
+    font-weight: 700;
+    color: #c5d1ba;
+    margin-bottom: 4px;
+}
+
+/* 보유 중인 아이템 표시 */
+#inventory .pill {
+    padding: 9px 12px;
+    background: #29332e;
+    border: 1px solid #526052;
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #e1e6d9;
+}
+
+/* 사용 가능한 아이템 영역 */
+#tools {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin: 0 0 14px;
+    padding: 14px;
+    background: #1b231d;
+    border: 1px solid #465449;
+    border-top: 0;
+    border-radius: 0 0 8px 8px;
+}
+
+/* 아이템 영역 제목 */
+#tools:not(:empty)::before {
+    content: "사용 가능한 아이템";
+    grid-column: 1 / -1;
+    font-size: 13px;
+    font-weight: 700;
+    color: #b3c3a9;
+    margin-bottom: 3px;
+}
+
+/* 사용 버튼 */
+#tools button {
+    width: 100%;
+    min-height: 52px;
+    padding: 12px;
+    background: #344235;
+    border: 1px solid #71816a;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #e6e5d9;
+    word-break: keep-all;
+    touch-action: manipulation;
+    transition: background 0.15s,
+                border-color 0.15s;
+}
+
+/* 마우스 및 터치 반응 */
+#tools button:hover {
+    background: #465745;
+    border-color: #a4b29a;
+}
+
+#tools button:active,
+#tools button.active {
+    background: #657763;
+    border-color: #b9c9a8;
+}
+
+/* 키보드 접근성 */
+#tools button:focus-visible {
+    outline: 2px solid #c5d1ba;
+    outline-offset: 2px;
+}
+
+/* 모바일 전용 */
+@media (max-width: 650px),
+       (hover: none) and (pointer: coarse) {
+
+    #inventory {
+        padding: 12px;
+        gap: 8px;
+    }
+
+    #inventory > span:first-child {
+        font-size: 16px;
+    }
+
+    #inventory .pill {
+        font-size: 14px;
+        padding: 8px 10px;
+    }
+
+    #tools {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        padding: 12px;
+    }
+
+    #tools button {
+        min-height: 60px;
+        font-size: 15px;
+        padding: 12px 8px;
+    }
+}
+
+
+/* 모바일 확장형 인벤토리 및 퀵슬롯 */
+@media (max-width: 650px),
+       (hover: none) and (pointer: coarse) {
+
+    /* 소지품 가로 스크롤 */
+    #inventory {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 6px;
+        padding: 8px;
+        margin-top: 8px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        white-space: nowrap;
+        scrollbar-width: thin;
+        touch-action: pan-x;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    #inventory > span:first-child {
+        width: auto;
+        flex-shrink: 0;
+        font-size: 12px;
+        margin: 0 4px 0 0;
+    }
+
+    #inventory .pill {
+        flex-shrink: 0;
+        padding: 5px 8px;
+        font-size: 12px;
+        line-height: 1.4;
+        border-radius: 5px;
+    }
+
+    /* 사용 가능한 아이템 퀵슬롯 */
+    #tools {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 8px;
+        padding: 8px;
+        margin: 0 0 6px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: thin;
+        touch-action: pan-x;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    #tools:not(:empty)::before {
+        display: none;
+    }
+
+    #tools button {
+        flex: 1 0 96px;
+        width: auto;
+        min-width: 96px;
+        min-height: 44px;
+        padding: 8px;
+        font-size: 13px;
+        line-height: 1.3;
+        border-radius: 6px;
+        white-space: nowrap;
+    }
+
+    #inventory::-webkit-scrollbar,
+    #tools::-webkit-scrollbar {
+        height: 3px;
+    }
+
+    #inventory::-webkit-scrollbar-thumb,
+    #tools::-webkit-scrollbar-thumb {
+        background: #71816a;
+        border-radius: 4px;
+    }
+}
+
+
+/* PC에서도 모바일과 같은 세로형 게임 UI를 사용합니다.
+   실제 모바일 규칙은 그대로 유지하고 넓은 화면만 중앙에 정렬합니다. */
+@media (min-width: 651px) and (hover: hover) and (pointer: fine) {
+    main { max-width: 720px; padding: 12px 16px 20px; }
+    header { flex-wrap: wrap; margin-bottom: 10px; }
+    header > div { display: flex; gap: 5px; flex-wrap: wrap; }
+    header button { padding: 7px 10px; font-size: 12px; }
+    .select { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+    .char canvas { height: 130px; max-height: none; aspect-ratio: auto; }
+    .dialog { min-height: 100px; gap: 10px; }
+    .dialog canvas { width: 54px; height: 66px; }
+    .words { font-size: 14px; }
+    .hud { font-size: 11px; }
+    .hint { font-size: 11px; }
+    .paper { padding: 12px 17px; }
+    .paper .bar { top: -12px; }
+    .fine { font-size: 11px; }
+    .controls { gap: 12px; align-items: center; padding: 12px 0; }
+    .pad { --key-size: 56px; grid-template-columns: repeat(3,var(--key-size)); grid-template-rows: repeat(3,var(--key-size)); gap: 12px; flex-shrink: 0; }
+    .pad button { width: 100%; height: 100%; padding: 0; border-radius: 8px; }
+    .pad button svg { width: 24px; height: 24px; }
+    .controls > div:last-child { min-width: 0; flex: 1; }
+    .act { min-width: 0; width: 100%; max-width: none; min-height: 60px; }
+    #inventory { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; padding: 8px; margin-top: 8px; overflow-x: auto; overflow-y: hidden; white-space: nowrap; scrollbar-width: thin; }
+    #inventory > span:first-child { width: auto; flex-shrink: 0; font-size: 12px; margin: 0 4px 0 0; }
+    #inventory .pill { flex-shrink: 0; padding: 5px 8px; font-size: 12px; line-height: 1.4; border-radius: 5px; }
+    #tools { display: flex; flex-wrap: nowrap; gap: 8px; padding: 8px; margin: 0 0 6px; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+    #tools:not(:empty)::before { display: none; }
+    #tools button { flex: 1 0 96px; width: auto; min-width: 96px; min-height: 44px; padding: 8px; font-size: 13px; line-height: 1.3; border-radius: 6px; white-space: nowrap; }
+    #inventory::-webkit-scrollbar, #tools::-webkit-scrollbar { height: 5px; }
+    #inventory::-webkit-scrollbar-thumb, #tools::-webkit-scrollbar-thumb { background: #71816a; border-radius: 4px; }
+}
+/* 엔딩 안내가 기존 경고보다 뒤에 가려지지 않도록 유지합니다. */
+.escape-guide { z-index: 6; }
+.ending { z-index: 7; }
+.ending p { white-space: pre-line; }
