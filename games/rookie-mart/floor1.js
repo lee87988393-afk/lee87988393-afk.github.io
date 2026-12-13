@@ -40,7 +40,25 @@ function resetFirst(){resetReturn();$('watchStatus').hidden=true;document.queryS
 function beginFirstChase(){phase='flee';nav=null;navAt=-1;firstGrace=1;hideLeft=0;beatAt=0;alert=0;firstEnemy=storeNPC.find(n=>n.id==='staff'&&n.kind==='clerk');if(firstEnemy)Object.assign(firstEnemy,{chasing:true,flash:t+2.8,moving:false});keys.clear();fx();tone('squeal');say('직원이 다가오려 한다. 지금 세제용품 구역으로 도망치자!');$('next').textContent='';document.querySelector('.stage').classList.add('chase-tint');saveChase('계산대 첫 발각');update()}
 function detergent(){if(phase!=='flee'||Math.hypot(p.x-HIDE.x,p.y-HIDE.y)>35)return;phase='hiding';hideLeft=5;hideApproach=6;keys.clear();p.x=HIDE.x;p.y=HIDE.y;p.d='u';if(firstEnemy){firstEnemy.chasing=false;firstEnemy.moving=false;firstEnemy.flash=0;}say('진열대 뒤에 몸을 숨겼다. 직원이 지나갈 때까지 기다리자.');$('escapeGuide').hidden=true;$('hideStatus').hidden=false;document.querySelector('.stage').classList.remove('chase-tint')}
 function updateFirst(dt){if(phase==='flee'){if(firstGrace>0){firstGrace=Math.max(0,firstGrace-dt);return}if(!firstEnemy)return;if(t>=navAt||!nav){nav=makeNav();navAt=t+.12}if(t<protectedUntil){firstEnemy.moving=false;return}firstEnemy.chasing=true;moveEnemy(firstEnemy,enemyDestination(firstEnemy),dt,120);if(audio&&t>=beatAt){tone('heartbeat');beatAt=t+.58}if(Math.hypot(firstEnemy.x-p.x,firstEnemy.y-p.y)<15){caught('계산대에서 따라온 직원에게 붙잡혔다. 세제용품 구역으로 도망쳐 숨으세요.');if(!ended){firstEnemy.chasing=true;firstEnemy.flash=t+.7;firstGrace=.5}}return}if(phase==='hiding'){if(firstEnemy&&hideApproach>0&&Math.hypot(firstEnemy.x-p.x,firstEnemy.y-p.y)>48){hideApproach=Math.max(0,hideApproach-dt);if(t>=navAt||!nav){nav=makeNav();navAt=t+.12}moveEnemy(firstEnemy,enemyDestination(firstEnemy),dt,120);firstEnemy.chasing=false;return}hideApproach=0;hideLeft=Math.max(0,hideLeft-dt);if(firstEnemy){if(hideLeft>3.6){firstEnemy.moving=false;firstEnemy.d='l'}else{moveEnemy(firstEnemy,Math.abs(firstEnemy.x-260)>3&&firstEnemy.y>345?{x:260,y:348}:{x:260,y:200},dt,90)}firstEnemy.chasing=false;}if(hideLeft<=0){phase='notice';if(firstEnemy){Object.assign(firstEnemy,{chasing:false,moving:false,flash:0});}firstEnemy=null;nav=null;navAt=-1;$('hideStatus').hidden=true;tone('jingle');seq([['독백','……발소리가 멀어졌다.'],...PLOT().hide,['획득','세제 획득']],()=>{detergentTaken=true;update();tone('pick');say('벽면에 붙은 종이를 확인하자.');});}return}}
-function firstHUD(){let e=$('escapeGuide'),h=$('hideStatus');e.hidden=phase!=='flee'||ended;h.hidden=phase!=='hiding'||ended;if(exitPursuit&&scene==='store'&&!ended){const target=!paid?{x:525,y:530,n:'계산된 상품 확보'}:!checkoutAlarm?{x:740,y:510,n:'계산대 쪽으로'}:{x:850,y:555,n:'행사 배너로 시야 차단'};const dx=target.x-p.x,dy=target.y-p.y,arrow=Math.abs(dx)>Math.abs(dy)?(dx<0?'←':'→'):(dy<0?'↑':'↓');e.hidden=false;e.textContent=arrow+' 직원 추격 중 · '+target.n+' · '+Math.ceil(Math.hypot(dx,dy)/32)+'m';}if(phase==='returning'&&scene==='store'&&!ended){e.hidden=false;const dx=525-p.x,dy=530-p.y,arrow=Math.abs(dx)>Math.abs(dy)?(dx<0?'←':'→'):(dy<0?'↑':'↓');e.textContent=arrow+(returnAlert?' 직원 추격 중 · 손님 쪽으로!':' 직원 순찰 중 · 손님에게 접근')+' · '+Math.ceil(Math.hypot(dx,dy)/32)+'m';}if(!e.hidden&&phase==='flee'){let dx=HIDE.x-p.x,dy=HIDE.y-p.y,d=Math.hypot(dx,dy),arrow=Math.abs(dx)>Math.abs(dy)?(dx<0?'←':'→'):(dy<0?'↑':'↓');e.textContent=d<34?'세제 진열대 뒤 · Z / 터치로 숨기':firstGrace>0?arrow+' 도주 준비 '+firstGrace.toFixed(1)+'초 · 지금 이동하세요':arrow+' 세제용품 구역으로 도망치세요 · '+Math.ceil(d/32)+'m'}if(!ended&&scene==='store'){const grace=phase==='flee'?firstGrace:phase==='returning'?returnGrace:exitPursuit?exitGrace:0;if(grace>0){e.hidden=false;e.textContent='자동 저장 완료 · 도주 준비 '+grace.toFixed(1)+'초 · 지금 이동하세요'}}if(!h.hidden){h.querySelector('i').style.width=((5-hideLeft)/5*100)+'%';h.querySelector('span').textContent=hideApproach>0?'직원의 발소리가 가까워진다…':'직원이 지나가는 중 · '+Math.ceil(hideLeft)+'초'}}
+function firstHUD(){
+// 프롤로그 종료 전용 상단 알림
+if(!ended&&(
+  phase==='closing_notice'||
+  phase==='closing_route'
+)){
+  const e=$('escapeGuide');
+
+  $('hideStatus').hidden=true;
+  e.hidden=false;
+
+  e.textContent=
+    phase==='closing_notice'
+    ? '[폐점 안내] 곧 폐점합니다.'
+    : '↑ 2층 에스컬레이터 발견 · 마트 북동쪽';
+
+  return;
+}
+let e=$('escapeGuide'),h=$('hideStatus');e.hidden=phase!=='flee'||ended;h.hidden=phase!=='hiding'||ended;if(exitPursuit&&scene==='store'&&!ended){const target=!paid?{x:525,y:530,n:'계산된 상품 확보'}:!checkoutAlarm?{x:740,y:510,n:'계산대 쪽으로'}:{x:850,y:555,n:'행사 배너로 시야 차단'};const dx=target.x-p.x,dy=target.y-p.y,arrow=Math.abs(dx)>Math.abs(dy)?(dx<0?'←':'→'):(dy<0?'↑':'↓');e.hidden=false;e.textContent=arrow+' 직원 추격 중 · '+target.n+' · '+Math.ceil(Math.hypot(dx,dy)/32)+'m';}if(phase==='returning'&&scene==='store'&&!ended){e.hidden=false;const dx=525-p.x,dy=530-p.y,arrow=Math.abs(dx)>Math.abs(dy)?(dx<0?'←':'→'):(dy<0?'↑':'↓');e.textContent=arrow+(returnAlert?' 직원 추격 중 · 손님 쪽으로!':' 직원 순찰 중 · 손님에게 접근')+' · '+Math.ceil(Math.hypot(dx,dy)/32)+'m';}if(!e.hidden&&phase==='flee'){let dx=HIDE.x-p.x,dy=HIDE.y-p.y,d=Math.hypot(dx,dy),arrow=Math.abs(dx)>Math.abs(dy)?(dx<0?'←':'→'):(dy<0?'↑':'↓');e.textContent=d<34?'세제 진열대 뒤 · Z / 터치로 숨기':firstGrace>0?arrow+' 도주 준비 '+firstGrace.toFixed(1)+'초 · 지금 이동하세요':arrow+' 세제용품 구역으로 도망치세요 · '+Math.ceil(d/32)+'m'}if(!ended&&scene==='store'){const grace=phase==='flee'?firstGrace:phase==='returning'?returnGrace:exitPursuit?exitGrace:0;if(grace>0){e.hidden=false;e.textContent='자동 저장 완료 · 도주 준비 '+grace.toFixed(1)+'초 · 지금 이동하세요'}}if(!h.hidden){h.querySelector('i').style.width=((5-hideLeft)/5*100)+'%';h.querySelector('span').textContent=hideApproach>0?'직원의 발소리가 가까워진다…':'직원이 지나가는 중 · '+Math.ceil(hideLeft)+'초'}}
 const guideText=[`천천히 심호흡하세요.\n당신은 초자연적 재난에 휘말린 상태입니다.\n하지만 절망할 필요 없습니다.\n이 재난에서 성공적으로 탈출한 사례는 최소 수십 건이며, 정부는 당신을 위해 탈출 방법을 여기 기록해 두었습니다.\n뒷장의 안내문을 확인하세요.`,`모든 출입구에 서 있는 귀신은 영업시간이 끝날 때까지 움직이지 않습니다. 안심하세요.\n\n당신이 들어온 후, 아직 영업시간이 한 번도 끝나지 않았다면 아직 기회가 있습니다. 귀신의 시야를 가리면 나갈 수 있습니다.\n\n영업 종료 후 마트를 정리하는 직원의 눈에 띄지 마십시오. 당신을 밖으로 안내할 겁니다. 밖은 현실이 아닙니다.\n\n출입구 귀신의 시야를 가리기 전, 우선 당신을 쇼핑객 중 하나로 착각하도록 유도해야 합니다. 쇼핑객이 계산을 끝낸 물건 하나를 훔쳐서 소지하세요. 이때 소란이 일어나면 안 됩니다.\n\n쇼핑객들은 보통 당신을 인지하지 못합니다. 그러나 신체접촉이 일어나면 당신을 알아차릴 때도 있습니다. 이때, 소통이 가능하다면 탈출에 도움을 받기 위해 시도할 수 있는 몇 가지 방법이 있습니다. 다만 쇼핑객이 당신을 보고 위화감을 느끼거나 공황에 빠질 시에는 재빨리 자리에서 벗어나십시오.\n\n직원이 옵니다.\n대한민국에서 통용되는 화폐로 해당 마트의 물건을 구매할 수 없습니다. 명심하세요. 당신에겐 지불 능력이 없습니다.\n\n“살려줘!”\n\n이 사실을 들키는 순간, 직원들은 더 이상 당신을 손님으로 보지 않고 새롭게 분류합니다. 다수의 사례에서 주로 마트의 비품이 되었습니다.`,`영업 종료 이후엔 탈출을 포기하는 걸 권장합니다. 탈출할 수 있을 것 같은 거의 모든 기회는 함정입니다. 생존을 우선시하여 영업시간까지 버티십시오. 현재 확인된 바로는 가장 안전한 층은 2층입니다.\n\n푸드 코트가 아닌 곳에서는 되도록 어떤 상품도 먹지 마세요. 당신이 가지고 들어온 음식이라도 예외는 없습니다. 직원은 구분하지 못하며, 목격 시 음식의 가격만큼 금액을 청구합니다. 당신에겐 지불 능력이 없습니다.\n\n영업 종료 이후, 에스컬레이터는 가동이 중지된 채 봉쇄되어 있습니다. 그러나 시간에 따라 직원이 점검 중일 때는 가동됩니다. 접근하지 마세요.\n\n해당 마트는 3층 건물이며, 지하 1층부터 지상 3층까지가 마트입니다. 다시 말씀드립니다. 4층으로 통하는 비상구를 목격해도 믿지 마십시오. 4층은 마트가 아닙니다.\n\n현재까지 보고된 마트 3층의 이벤트 매장은 3611개, 넓이는 232㎢입니다. 항상 출발점을 확인하세요. 길을 잃어버리면, 아래층으로 향하는 에스컬레이터를 영원히 발견할 수 없게 됩니다.\n\n지나치게 괴롭다면 동봉된 캡슐을 드세요. 편안한 끝을 보장합니다.\n\n-살려줘문자보냈잖아문자보냈잖아문자보냈잖아문자보냈잖아문자보냈잖아문자보냈잖아문자보냈잖아문자보냈잖아`];
 function openModal(title,content){modal=true;keys.clear();$('modalTitle').textContent=title;$('modalBody').replaceChildren();if(typeof content==='string'){let el=document.createElement('p');el.textContent=content;$('modalBody').append(el)}else $('modalBody').append(content);$('modalClose').hidden=distortedPending;$('modal').hidden=false}
 function closeModal(){const launch=modal&&returnPending&&scene==='store'&&guide&&phase==='rules'&&!ended;modal=false;$('modal').hidden=true;if(launch){returnPending=false;beginReturn();canvas.focus({preventScroll:true})}else if(distortedPending&&!ended){distortedPending=false;beginExitPursuit('customer');canvas.focus({preventScroll:true})}}
@@ -52,8 +70,88 @@ function acquireGuide(){guide=true;phase='rules';seq([...PLOT().guide,['독백',
 function takePaid(){if(paid||night||distortedPending||!guide||ended)return;paid=true;tone('pick');beginExitPursuit('paid');say(PLOT().paid+'\n[계산된 상품 획득] 직원을 피해 계산대 쪽으로!');update()}
 function requestShopperHelp(){if(paid||night||ended||distortedPending||approached)return;approached=true;distortedPending=true;const line={sol:'저기, 혹시…',go:'실례합니다. 잠시만 도와주시겠어요?',ryu:'실례합니다. 도움이 필요합니다.',choi:'괜찮아요. 잠깐만 도와주실래요?'}[selected];say('도움을 청하자 쇼핑객의 얼굴이 일그러진다.');fx();choices('쇼핑객',line+'\n\n도움을 청하자 쇼핑객의 얼굴이 일그러진다. 주변에서 직원의 발소리가 들린다.',[['물러나기',()=>{}]]);}
 function shopper(){if(phase==='returning'){if(Math.hypot(p.x-525,p.y-530)<=64)endReturn(true);else{say('손님에게 조금 더 가까이 가자.');return}}if(!guide){say('쇼핑객은 나를 알아차리지 못한 것 같다.');return}if(paid){say('이미 계산된 상품을 가지고 있다.');return}if(night){say('영업이 끝났다. 쇼핑객은 사라졌다.');return}if(distortedPending)return;const opts=[];if(!approached)opts.push(['말을 걸어 도움을 요청',requestShopperHelp]);opts.push(['주변을 살핀 뒤 조용히 상품 확보',takePaid],['자리에서 벗어난다',()=>beginExitPursuit('retreat')]);choices('쇼핑객',approached?'일그러진 얼굴의 쇼핑객이다. 봉투에 담긴 계산된 상품을 조용히 확보해야 한다.':'쇼핑객의 봉투에 계산된 상품이 들어 있다. 소란을 일으키면 안 된다.',opts)}
-function banner(){if(!guide){if(phase==='shopping'&&!bannerSeen){bannerSeen=true;seq(PLOT().banner,()=>{say('냉동식품 진열대를 조사하자.');update()})}else say(PLOT().banner[0]);return}if(night){say('지금 출입구에 접근하는 것은 위험하다.');return}if(!paid){say('먼저 쇼핑객으로 인식되어야 한다.');return}if(!checkoutAlarm){say('계산대 쪽을 먼저 통과해야 한다.');return}if(!phoneDone){seq([...PLOT().phone,['시점 변경','……']],()=>{phoneDone=true;say('프롤로그 · 시점 변경\n체험판 탈출을 이어서 하려면 행사 배너를 다시 조사하세요.');update();canvas.focus({preventScroll:true})});return}blockedSight=true;endExitPursuit();update();say('배너를 돌려 출입구 귀신의 시야를 가렸다. 영업이 끝나기 전에 출입구로!')}
-function finish(title,msg){if(title==='프롤로그 · 탈출')chaseCheckpoint=null;$('retry').textContent=chaseCheckpoint?'저장 지점에서 다시 시작':'같은 캐릭터로 다시 시작';ended=true;keys.clear();locked=false;closeModal();$('endtitle').textContent=title;$('endtext').textContent=msg;$('ending').hidden=false;update()}
+
+function banner(){
+  // 기존 초반 장보기 이벤트 유지
+  if(!guide){
+    if(phase==='shopping'&&!bannerSeen){
+      bannerSeen=true;
+      seq(PLOT().banner,()=>{
+        say('냉동식품 진열대를 조사하자.');
+        update();
+      });
+    }else{
+      say(PLOT().banner[0]);
+    }
+    return;
+  }
+
+  if(night){
+    say('지금 출입구에 접근하는 것은 위험하다.');
+    return;
+  }
+
+  if(!paid){
+    say('먼저 쇼핑객으로 인식되어야 한다.');
+    return;
+  }
+
+  if(!checkoutAlarm){
+    say('계산대 쪽을 먼저 통과해야 한다.');
+    return;
+  }
+
+  // 새로운 프롤로그 엔딩
+  function closingEnding(){
+    blockedSight=true;
+
+    // 직원 추격 종료
+    endExitPursuit();
+    update();
+
+    // 폐점 안내 표시
+    phase='closing_notice';
+    firstHUD();
+    tone('jingle');
+
+    seq([
+      ['안내 방송','곧 폐점합니다.']
+    ],()=>{
+
+      // 2층 통로 발견 알림
+      phase='closing_route';
+      firstHUD();
+
+      seq([
+        ['독백',
+        '마트 안쪽에 2층으로 올라가는 에스컬레이터가 있다. 안내문에 따르면 2층이 가장 안전한 곳이다.']
+      ],()=>{
+
+        // 기존 추격 저장 지점 초기화
+        chaseCheckpoint=null;
+
+        // 프롤로그 종료
+        phase='chapter_end';
+
+        finish(
+          '프롤로그 종료',
+          '2층으로 이어지는 통로를 발견했다.\n— 다음 이야기: 루키마트 2층편 —'
+        );
+
+      });
+    });
+  }
+
+  // 기존 캐릭터별 구조 요청 대사 유지
+  // 시점 변경 및 배너 재조사 삭제
+  if(!phoneDone){
+    phoneDone=true;
+    seq(PLOT().phone,closingEnding);
+  }else{
+    closingEnding();
+  }
+}
+
 function caught(reason){if(selected==='sol'&&cap){cap=false;protectedUntil=t+9;alert=0;say('도깨비 감투가 한 차례 위험을 막았다. 재빨리 벗어나자.');fx();update();return}finish('탐사 실패',reason)}
 function exit(){if(!guide){say('출입구에 납작한 형체가 서 있다.');return}if(night){finish('잘못된 출구','직원이 친절하게 문을 열어 주었다. 그러나 그 너머는 현실이 아니었다.');return}if(!paid){say('쇼핑객으로 인식되지 않았다. 안내문을 다시 확인하자.');return}if(!blockedSight){say('출입구 귀신의 시야가 아직 가려지지 않았다.');return}finish('프롤로그 · 탈출','출입구를 통과했다. 바깥은 익숙한 거리였다. — 체험판 종료 —')}
 function interact(target=null){if(ended||modal||phase==='hiding')return;if(locked){advance();return}let o=target||near();if(!o){say('조사할 수 있는 대상에 가까이 가자.');return}switch(o.id){case'fridge':say(PLOT().objects[0]);break;case'boxes':say(PLOT().objects[1]);break;case'shelf':say(PLOT().objects[2]);break;case'leave':transitionStreet();break;case'enter':transitionStore();break;case'frozen':takeFrozen();break;case'produce':takeGroceries();break;case'checkout':if(phase==='shopping')checkout();else if(!guide)say('점원이 계속 이쪽을 보고 있다.');else if(paid&&!night&&!blockedSight){if(!checkoutAlarm)beginExitPursuit('checkout');else say('직원을 피해 행사 배너 쪽으로!');}else choices('계산대','점원이 손을 내밀고 있다.',[['한국 돈으로 지불한다',()=>caught('지불 능력이 없다는 사실이 드러났다. 당신의 이름이 비품 목록에 추가되었다.')],['물러난다',()=>say('지불을 시도하지 않고 물러났다.')]]);break;case'detergent':if(phase==='flee')detergent();else say('익숙한 세제 냄새가 난다.');break;case'notice':if(phase==='notice')acquireGuide();else if(guide)readGuide();else say('지금은 평범한 안내문으로 보인다.');break;case'shopper':shopper();break;case'screen':banner();break;case'exit':exit();break;case'stairs':say('현재 체험판에서는 1층만 탐사할 수 있다.');break;case'rest':case'downstairs':case'fake':ROOKIE_FLOOR_2.interact(o.id);break;case'snack':if(guide)choices('간식 진열대','안내문: 푸드 코트가 아닌 곳에서는 상품을 먹지 마십시오.',[['먹지 않고 물러난다',()=>say('지불 능력이 없다. 규칙을 지킨다.')],['포장을 뜯는다',()=>caught('직원이 상품의 가격을 청구했다.')]]);else say('평범한 간식 진열대처럼 보인다.');break}}
